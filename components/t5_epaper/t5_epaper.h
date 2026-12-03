@@ -255,6 +255,9 @@ class T5Display : public display::Display {
       this->gt911_write1_(0x814E, 0x00);  // clear the buffer-ready flag
     }
     this->was_touching_ = touching;
+      // PCA9555 port-1 bit 2 (PC12). This should return the button state
+    if(read_button_state()){ this->user_button_trigger_.trigger(); }
+   
   }
 
   void draw_pixel_at(int x, int y, Color color) override {
@@ -264,12 +267,23 @@ class T5Display : public display::Display {
 
   Trigger<int, int> *get_touch_trigger() { return &this->touch_trigger_; }
   Trigger<> *get_home_button_trigger() { return &this->home_button_trigger_; }
+  Trigger<> *get_user_button_trigger() { return &this->user_button_trigger_; }
 
   // Configurable board settings retained from the public component.
   void set_home_button_debounce(uint32_t ms) { this->home_button_debounce_ms_ = ms; }
   void set_vcom(int mv) { this->vcom_ = mv; }
   void set_panel_rotation(EpdRotation rotation) { this->rotation_ = rotation; }
   void set_default_charge_cap(int pct) { this->charge_cap_pct_ = pct; }
+
+  // PCA9555 port-1 bit 2 (PC12). This should return the button state
+  bool read_button_state() {
+    uint8_t reg = 0x01;
+    uint8_t data = 0;
+    //Write register 0x01, then read 1 byte back
+    if (i2c_master_transmit_receive(this->pca_, &reg, 1, &data, 1, 50) != ESP_OK)
+      return false;
+    return (data >> 2) & 0x01;
+  }
 
   // Stronger manual clean; low/unknown battery, blank renders and failed power
   // still go through the same guards and bounded recovery as ordinary updates.
@@ -453,9 +467,11 @@ class T5Display : public display::Display {
   uint32_t last_poll_{0};
   uint32_t last_action_ms_{0};   // tap-action debounce (stops rapid taps stacking refreshes + HA calls)
   bool was_touching_{false};
+  bool btn_pressed{false};
   int refresh_count_{0};
   Trigger<int, int> touch_trigger_;
   Trigger<> home_button_trigger_;
+  Trigger<> user_button_trigger_;
   uint32_t last_home_btn_ms_{0}, home_button_debounce_ms_{1000};
   volatile uint32_t last_loop_ms_{0};   // stall-watchdog heartbeat
   volatile bool wdt_paused_{false};
