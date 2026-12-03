@@ -37,6 +37,7 @@ CONFIG_SCHEMA = display.FULL_DISPLAY_SCHEMA.extend(
         # The round "home" key below the screen (a GT911 capacitive key). Wire it to
         # e.g. lambda: 'id(epd).deep_clean();' for a hardware screen-clean button.
         cv.Optional(CONF_ON_HOME_BUTTON): automation.validate_automation(single=True),
+        cv.Optional(CONF_ON_USER_BUTTON): automation.validate_automation(single=True),
         cv.Optional(CONF_HOME_BUTTON_DEBOUNCE, default="1s"): cv.positive_time_period_milliseconds,
         # VCOM in millivolts (positive). The correct value is printed on your panel's flex
         # cable; 1560 is a sane default for the T5 S3 Pro's ED047TC1.
