@@ -7,6 +7,7 @@ from esphome.const import CONF_ID, CONF_LAMBDA
 DEPENDENCIES = ["esp32"]
 CONF_ON_TOUCH = "on_touch"
 CONF_ON_HOME_BUTTON = "on_home_button"
+CONF_ON_USER_BUTTON = "on_user_button"
 CONF_VCOM = "vcom"
 CONF_PANEL_ROTATION = "panel_rotation"
 CONF_DEFAULT_CHARGE_CAP = "default_charge_cap"
@@ -78,4 +79,10 @@ async def to_code(config):
             var.get_home_button_trigger(),
             [],
             config[CONF_ON_HOME_BUTTON],
+        )
+    if CONF_ON_USER_BUTTON in config:
+        await automation.build_automation(
+            var.get_user_button_trigger(),
+            [],
+            config[CONF_ON_USER_BUTTON],
         )
