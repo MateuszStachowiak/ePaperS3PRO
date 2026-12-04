@@ -256,7 +256,7 @@ class T5Display : public display::Display {
     }
     this->was_touching_ = touching;
       // PCA9555 port-1 bit 2 (PC12). This should return the button state
-    if(this->read_button_state()){ this->user_button_trigger_.trigger(); }
+    if(this->read_button_state()) this->user_button_trigger_.trigger();
    
   }
 
